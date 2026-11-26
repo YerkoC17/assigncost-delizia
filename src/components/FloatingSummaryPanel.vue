@@ -60,11 +60,16 @@ const totalValue = computed(() => {
   return 0
 })
 
+const formattedTotalValue = computed(() => {
+  const formattedValue = new Intl.NumberFormat('en-US').format(totalValue.value)
+  return props.result?.currency ? `${formattedValue} ${props.result.currency}` : formattedValue
+})
+
 const normalizedAssignments = computed(() => {
   const list = props.result?.assignments || props.result?.asignaciones || []
   return list.map(a => ({
     rowLabel: a.rowLabel || a.origen || a.row || 'Fila',
-    colLabel: a.colLabel || a.destino || a.col || 'Col',
+    colLabel: a.colLabel || a.destino || a.col || 'Columna',
     originalCost: a.originalCost ?? a.costo ?? a.weight ?? 0
   }))
 })
@@ -73,65 +78,53 @@ const normalizedAssignments = computed(() => {
 <template>
   <div
     v-if="show && result && normalizedAssignments.length > 0"
-    class="fixed bottom-6 left-1/2 z-40 w-auto max-w-3xl bg-slate-900/95 border border-slate-700/80 rounded-2xl shadow-2xl backdrop-blur-md select-none transition-shadow hover:shadow-indigo-500/10"
+    class="summary-panel"
     :style="{ transform: `translate(calc(-50% + ${position.x}px), ${position.y}px)` }"
   >
-    <!-- Barra Superior de Arrastre -->
     <div
       @mousedown="startDrag"
       @touchstart="startDrag"
-      class="px-4 py-2 bg-slate-800/80 border-b border-slate-700/60 rounded-t-2xl flex items-center justify-between cursor-grab active:cursor-grabbing"
+      class="summary-header"
     >
-      <div class="flex items-center gap-2 text-slate-400">
-        <GripHorizontal class="w-4 h-4" />
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+      <div class="summary-heading">
+        <GripHorizontal class="summary-grip" />
+        <span>
           Resumen de Asignación Óptima
         </span>
       </div>
 
       <button
         @click="emit('close')"
-        class="p-1 text-slate-400 hover:text-white rounded-md hover:bg-slate-700/60 transition"
+        class="summary-close"
         title="Cerrar resumen"
       >
-        <X class="w-4 h-4" />
+        <X />
       </button>
     </div>
 
-    <!-- Contenido del Resumen -->
-    <div class="p-4 flex flex-col md:flex-row items-center gap-4">
-      <!-- Tarjeta Valor Total -->
-      <div
-        class="px-4 py-2.5 rounded-xl border flex items-center gap-3 min-w-[200px]"
-        :class="isMaximize ? 'bg-emerald-950/40 border-emerald-500/40' : 'bg-indigo-950/40 border-indigo-500/40'"
-      >
-        <div
-          class="p-2 rounded-lg"
-          :class="isMaximize ? 'bg-emerald-500/20 text-emerald-300' : 'bg-indigo-500/20 text-indigo-300'"
-        >
-          <Calculator class="w-5 h-5" />
-        </div>
+    <div class="summary-body">
+      <div class="summary-total">
+        <div class="summary-total-icon"><Calculator /></div>
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider" :class="isMaximize ? 'text-emerald-400' : 'text-indigo-400'">
-            {{ isMaximize ? 'Beneficio Total' : 'Costo Total' }}
+          <div class="summary-total-label">
+            {{ result.currency ? (isMaximize ? 'Beneficio Total Máximo' : 'Costo Total Mínimo') : (isMaximize ? 'Beneficio Total' : 'Costo Total') }}
           </div>
-          <div class="text-xl font-black text-slate-100 font-mono">
-            {{ totalValue }}
+          <div class="summary-total-value">
+            {{ formattedTotalValue }}
           </div>
         </div>
       </div>
 
-      <!-- Lista de Asignaciones -->
-      <div class="flex items-center gap-2 overflow-x-auto max-w-full py-1">
+      <div class="summary-assignments">
         <div
           v-for="(asig, idx) in normalizedAssignments"
           :key="idx"
-          class="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs font-mono text-slate-200 whitespace-nowrap flex items-center gap-2 shadow-sm"
+          class="summary-assignment"
         >
-          <span class="text-indigo-300 font-bold">{{ asig.rowLabel }}</span>
-          <ArrowRight class="w-3.5 h-3.5 text-slate-500" />
-          <span class="text-emerald-400 font-bold">{{ asig.colLabel }}</span>
-          <span class="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-slate-900/80 text-slate-400 border border-slate-700/50">
+          <span class="summary-origin">{{ asig.rowLabel }}</span>
+          <ArrowRight class="summary-arrow" />
+          <span class="summary-destination">{{ asig.colLabel }}</span>
+          <span class="summary-cost">
             Valor: {{ asig.originalCost }}
           </span>
         </div>
@@ -139,3 +132,54 @@ const normalizedAssignments = computed(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.summary-panel {
+  position: fixed;
+  z-index: 40;
+  bottom: 1.5rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 16px 40px rgba(15, 76, 108, .18);
+  user-select: none;
+}
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem 1rem;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  cursor: grab;
+}
+
+.summary-heading { display: flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.summary-grip { width: 1rem; height: 1rem; opacity: .8; }
+.summary-close { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border: 0; border-radius: .45rem; background: transparent; color: #FFFFFF; cursor: pointer; }
+.summary-close:hover { background: rgba(255, 255, 255, .18); }
+.summary-close svg { width: 1rem; height: 1rem; }
+.summary-body { display: flex; align-items: center; gap: 1rem; padding: 1rem; }
+.summary-total { display: flex; min-width: 12rem; align-items: center; gap: .75rem; padding: .7rem .85rem; border: 1px solid var(--color-secondary); border-radius: .75rem; background: var(--color-secondary); }
+.summary-total-icon { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .6rem; background: rgba(255, 255, 255, .45); color: var(--color-primary-dark); }
+.summary-total-icon svg { width: 1.25rem; height: 1.25rem; }
+.summary-total-label { color: var(--color-primary-dark); font-size: .65rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.summary-total-value { color: var(--color-text); font-size: 1.2rem; font-weight: 900; }
+.summary-assignments { display: flex; max-width: min(52vw, 42rem); align-items: center; gap: .5rem; overflow-x: auto; padding: .15rem; }
+.summary-assignment { display: flex; flex: 0 0 auto; align-items: center; gap: .45rem; padding: .5rem .65rem; border: 1px solid var(--color-border); border-radius: .7rem; background: #FFFFFF; color: var(--color-text); font-size: .7rem; white-space: nowrap; }
+.summary-origin { color: var(--color-primary); font-weight: 800; }
+.summary-destination { color: var(--color-primary-dark); font-weight: 800; }
+.summary-arrow { width: .85rem; height: .85rem; color: #94A3B8; }
+.summary-cost { margin-left: .1rem; padding: .2rem .35rem; border: 1px solid var(--color-border); border-radius: .35rem; background: #F1F5F9; color: var(--color-muted); font-size: .65rem; }
+
+@media (max-width: 760px) {
+  .summary-body { align-items: stretch; flex-direction: column; }
+  .summary-assignments { max-width: calc(100vw - 4rem); }
+}
+</style>

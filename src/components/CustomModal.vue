@@ -144,7 +144,7 @@ const props = defineProps({
   quickFill: { type: Boolean, default: false },
   quickFillValue: { type: String, default: '' },
   showColorPicker: { type: Boolean, default: false },
-  initialColor: { type: String, default: '#64748b' },
+  initialColor: { type: String, default: '#20A9D3' },
   iconName: { type: String, default: '' },
 })
 
@@ -175,16 +175,16 @@ const inputValue = ref('')
 const inputRef = ref(null)
 const colorValue = ref('')
 const colorPalette = [
-  '#64748b',
-  '#6366f1',
-  '#ec4899',
-  '#ef4444',
-  '#f97316',
-  '#eab308',
-  '#10b981',
-  '#06b6d4',
-  '#8b5cf6',
-  '#a855f7',
+  '#20A9D3',
+  '#0F4C6C',
+  '#E31E24',
+  '#FFD100',
+  '#94A3B8',
+  '#1A1A1A',
+  '#FFFFFF',
+  '#22C55E',
+  '#F97316',
+  '#8B5E3C',
 ]
 
 watch(() => props.modelValue, (val) => {
@@ -199,7 +199,7 @@ watch(() => props.modelValue, (val) => {
       }
     })
     if (props.showColorPicker) {
-      colorValue.value = props.initialColor ?? '#64748b'
+      colorValue.value = props.initialColor ?? '#20A9D3'
     }
   }
 })
@@ -282,11 +282,11 @@ watch(() => props.modelValue, (isActive) => {
 }
 
 .modal-accent-primary {
-  background: linear-gradient(90deg, var(--accent-start, #a855f7) 0%, var(--accent-end, #d946ef) 50%, #ec4899 100%);
+  background: var(--color-primary);
 }
 
 .modal-accent-danger {
-  background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+  background: var(--color-accent);
 }
 
 /* ===== CABECERA CON ICONO ===== */
@@ -306,7 +306,7 @@ watch(() => props.modelValue, (isActive) => {
 }
 
 .modal-title-icon-danger {
-  color: #ef4444;
+  color: var(--color-accent);
 }
 
 .modal-title {
@@ -373,11 +373,7 @@ watch(() => props.modelValue, (isActive) => {
 }
 
 .confirm-icon-wrapper.confirm-icon-danger {
-  background-color: rgba(239, 68, 68, 0.1);
-}
-
-[data-theme='dark'] .confirm-icon-wrapper.confirm-icon-danger {
-  background-color: rgba(239, 68, 68, 0.15);
+  background-color: color-mix(in srgb, var(--color-accent) 10%, white);
 }
 
 .confirm-icon {
@@ -387,7 +383,7 @@ watch(() => props.modelValue, (isActive) => {
 }
 
 .confirm-icon-wrapper.confirm-icon-danger .confirm-icon {
-  color: #ef4444;
+  color: var(--color-accent);
 }
 
 .modal-confirm-text p {
@@ -432,27 +428,27 @@ watch(() => props.modelValue, (isActive) => {
 }
 
 .btn-save {
-  background: linear-gradient(135deg, var(--accent-start, #a855f7) 0%, var(--accent-end, #d946ef) 100%);
+  background: var(--color-accent);
   color: #ffffff;
   font-weight: 600;
   border: none;
 }
 
 .btn-save:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 4px 12px var(--accent-soft-bg);
+  background: var(--color-accent-hover);
+  box-shadow: 0 4px 12px rgba(227, 30, 36, .22);
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: var(--color-accent);
   color: #ffffff;
   font-weight: 600;
   border: none;
 }
 
 .btn-danger:hover {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  background: var(--color-accent-hover);
+  box-shadow: 0 4px 12px rgba(227, 30, 36, .22);
 }
 
 .btn-cancel {
@@ -463,9 +459,9 @@ watch(() => props.modelValue, (isActive) => {
 }
 
 .btn-cancel:hover {
-  background-color: var(--bg-surface);
-  border-color: var(--accent-solid);
-  color: var(--text-primary);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
 }
 
 .btn-quick {

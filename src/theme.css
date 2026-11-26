@@ -1,53 +1,33 @@
-/* theme.css — variables de color para modo claro/oscuro
-   Importar DESPUÉS de style.css en main.js:
-   import './style.css'
-   import './theme.css'
-*/
-
 :root {
-  /* ===== FONDOS: lavanda muy claro, no blanco puro ===== */
-  --bg-body:            #f7f5ff;   /* lavanda casi blanco */
-  --bg-surface:         #ffffff;   /* cards sí blancas → contraste */
-  --bg-surface-2:       #f0ecff;   /* superficie secundaria */
-  
-  /* ===== TEXTO: violeta oscuro, no negro ===== */
-  --text-primary:       #1e1b33;   /* casi negro con tinte violeta */
-  --text-secondary:     #6b6390;   /* gris violáceo legible */
-  
-  /* ===== BORDES: lila suave ===== */
-  --border-color:       #e4ddfa;   /* lila muy claro */
-  
-  /* ===== ACENTOS: mismos que dark para coherencia ===== */
-  --accent-start:       #a855f7;
-  --accent-end:         #d946ef;
-  --accent-solid:       #8b5cf6;
-  --accent-soft-bg:     #ede9fe;   /* lavanda más saturado para badges */
-  
-  /* ===== SOMBRAS: con tinte violeta, no gris ===== */
-  --shadow-color:       rgba(139, 92, 246, 0.12);
+  color-scheme: light;
+  --color-primary: #20A9D3;
+  --color-primary-dark: #0F4C6C;
+  --color-accent: #E31E24;
+  --color-secondary: #FFD100;
+  --color-bg: #FBFCFC;
+  --color-surface: #FFFFFF;
+  --color-text: #1A1A1A;
+  --color-accent-hover: #C1171C;
+  --color-border: #E2E8F0;
+  --color-muted: #475569;
+
+  --bg-body: var(--color-bg);
+  --bg-surface: var(--color-surface);
+  --bg-surface-2: #F1F5F9;
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-muted);
+  --border-color: var(--color-border);
+  --accent-start: var(--color-accent);
+  --accent-end: var(--color-accent-hover);
+  --accent-solid: var(--color-primary);
+  --accent-soft-bg: color-mix(in srgb, var(--color-primary) 12%, white);
+  --shadow-color: rgba(15, 76, 108, .12);
 }
 
-[data-theme='dark'] {
-  --bg-body: #0b0f19;
-  --bg-surface: #151223;
-  --bg-surface-2: #1e1b33;
-  --text-primary: #f1f5f9;
-  --text-secondary: #a1a1c2;
-  --border-color: #2d2a45;
-  --accent-start: #a855f7;
-  --accent-end: #ec4899;
-  --accent-solid: #9333ea;
-  --accent-soft-bg: #241f3d;
-  --shadow-color: rgba(0, 0, 0, 0.4);
-}
-
-/* Transición suave al cambiar de tema */
 body, .navbar, .home-view, .about-view, .algo-card {
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Scroll: permitido por defecto (Inicio/Algoritmos/Quiénes somos),
-   bloqueado solo cuando el lienzo de grafos está activo (usa pan/gestos propios) */
 html, body {
   margin: 0;
   height: auto;

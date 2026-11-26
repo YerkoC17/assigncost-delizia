@@ -4,7 +4,7 @@
     <!-- Barra de Herramientas Superior -->
     <div class="canvas-header">
       <div class="header-left">
-        <button @click="$emit('back')" class="btn-icon-only" title="Volver a la página anterior">
+        <button @click="$emit('back')" class="btn-icon-only" title="Volver a Inicio">
           <ArrowLeft class="icon" />
         </button>
         <div class="header-info">
@@ -36,7 +36,7 @@
           <Save class="btn-icon" />
           <span>Guardar</span>
         </button>
-        <button @click="$emit('show-report')" class="btn-text btn-report">
+        <button @click="$emit('show-report')" class="btn-text btn-report" title="Abrir el informe académico">
           <BookOpen class="btn-icon" />
           <span>Informe</span>
         </button>
@@ -44,19 +44,29 @@
           <FolderOpen class="btn-icon" />
           <span>Cargar</span>
         </button>
-        <button @click="showMatrixModal = true" class="btn-text btn-matrix">
+        <button @click="$emit('load-delizia-case')" class="btn-text btn-delizia-case" title="Cargar el caso de estudio de la Planta Delizia">
+          <Factory class="btn-icon" />
+          <span>Cargar Caso Delizia</span>
+        </button>
+        <button @click="showMatrixModal = true" class="btn-text btn-matrix" title="Consultar la matriz de costos">
           <Grid3x3 class="btn-icon" />
           <span>Matriz</span>
         </button>
-        <button @click="openSolverChoiceModal" class="btn-text btn-resolver">
+        <button @click="openSolverChoiceModal" class="btn-text btn-resolver" title="Resolver el problema de asignación">
           <Sparkles class="btn-icon" />
           <span> Resolver</span>
         </button>
-        <button @click="$emit('show-instructions', 'asignacion')" class="btn-text">
+        <a
+          href="/recursos/manual_pizarra_asigncost.pdf"
+          target="_blank"
+          rel="noopener"
+          class="btn-text"
+          title="Abrir el manual de usuario en una pestaña nueva"
+        >
           <BookOpen class="btn-icon" />
           <span>Manual</span>
-        </button>
-        <button @click="confirmClear" class="btn-text btn-danger">
+        </a>
+        <button @click="confirmClear" class="btn-text btn-danger" title="Limpiar el lienzo">
           <Trash2 class="btn-icon" />
           <span>Limpiar</span>
         </button>
@@ -85,24 +95,24 @@
       </div>
       <h3 class="empty-title">Lienzo Vacío</h3>
       <p class="empty-desc">
-        Selecciona <strong>Nodo</strong> en el panel izquierdo y toca el lienzo para crear uno.
+        Selecciona <strong>Nodo</strong> en el panel izquierdo y haz clic o pulsa el lienzo para crear uno.
       </p>
     </div>
 
     <!-- Mensajes de Ayuda -->
     <div v-if="activeTool === 'connect' && selectedNodeId" class="connection-tip">
       <span class="pulse-dot"></span>
-      <span>Nodo origen seleccionado. Toca un nodo destino para conectar o el fondo para cancelar.</span>
+      <span>Origen seleccionado. Elige un destino para crear la conexión o pulsa el fondo para cancelar.</span>
     </div>
 
     <div v-if="activeTool === 'delete'" class="connection-tip delete-tip">
       <span class="pulse-dot"></span>
-      <span>Modo Eliminar: Toca un nodo o arista para eliminarlo (confirmación requerida).</span>
+      <span>Modo de eliminación: selecciona un nodo o una conexión; se solicitará confirmación.</span>
     </div>
 
     <div v-if="activeTool === 'edit'" class="connection-tip edit-tip">
       <span class="pulse-dot"></span>
-      <span>Modo Editar: Toca un nodo o arista para editar sus propiedades.</span>
+      <span>Modo de edición: selecciona un nodo o una conexión para modificar sus propiedades.</span>
     </div>
 
     <!-- Contenedor del Lienzo SVG -->
@@ -123,13 +133,13 @@
         <g :transform="`translate(${panOffset.x}, ${panOffset.y})`">
           <defs>
             <marker id="arrow-assignment-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94A3B8" />
             </marker>
             <marker id="arrow-assignment-hover" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#6366f1" />
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0F4C6C" />
             </marker>
-            <marker id="arrow-assignment-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#00f2ff" />
+            <marker id="arrow-assignment-optimal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#E31E24" />
             </marker>
           </defs>
 
@@ -137,14 +147,14 @@
             <path
               :d="edge.path"
               fill="none"
-              :stroke="edge.isOptimal ? '#00f2ff' : (edge.customColor || edge.color)"
+              :stroke="edge.isOptimal ? '#E31E24' : (edge.customColor || edge.color)"
               :stroke-width="edge.isOptimal ? 4 : 2.5"
               class="edge-path"
               :class="{ 
                 'edge-highlight': hoveredEdgeId === edge.id,
                 'edge-optimal-flow': edge.isOptimal
               }"
-              :marker-end="`url(#${edge.isOptimal ? 'arrow-assignment-cyan' : edge.markerId})`"
+              :marker-end="`url(#${edge.isOptimal ? 'arrow-assignment-optimal' : edge.markerId})`"
               @mousedown.stop="onEdgeMouseDown(edge, $event)"
               @touchstart.stop.prevent="onEdgeTouchStart(edge, $event)"
               @mouseenter="hoveredEdgeId = edge.id"
@@ -173,13 +183,13 @@
                 rx="6"
                 class="edge-rect"
                 :class="{ 'edge-rect-optimal': edge.isOptimal }"
-                :style="{ stroke: edge.isOptimal ? '#00f2ff' : (edge.customColor || edge.color) }"
+                :style="{ stroke: edge.isOptimal ? '#E31E24' : (edge.customColor || edge.color) }"
               />
               <text 
                 y="4" 
                 class="edge-text"
                 :class="{ 'edge-text-optimal': edge.isOptimal }"
-                :fill="edge.isOptimal ? '#00f2ff' : (edge.customColor || edge.color)"
+                fill="#1A1A1A"
               >
                 {{ edge.weight }}
               </text>
@@ -202,11 +212,12 @@
             @mouseenter="hoveredNodeId = node.id"
             @mouseleave="hoveredNodeId = null"
           >
+            <title>{{ node.label }}</title>
             <circle 
               r="28" 
               class="node-circle" 
               :class="{ 'node-circle-optimal': isNodeInOptimal(node.id) }"
-              :style="{ '--node-color': node.color || '#94a3b8' }"
+              :style="{ '--node-color': node.color || '#94A3B8' }"
             />
             <text class="node-text" y="1" dominant-baseline="middle">
               {{ truncateLabel(node.label) }}
@@ -265,7 +276,7 @@
 
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import {
   ArrowLeft,
   Trash2,
@@ -280,7 +291,8 @@ import {
   Pencil,
   Sparkles,
   X,
-  FolderOpen
+  FolderOpen,
+  Factory
 } from '@lucide/vue'
 import AssignmentMatrix from './AssignmentMatrixModal.vue'
 import AssignmentWarning from './AssignmentWarning.vue'
@@ -318,12 +330,13 @@ const props = defineProps({
   nodes: { type: Array, required: true, default: () => [] },
   edges: { type: Array, required: true, default: () => [] },
   optimalEdgeIds: { type: Array, default: () => [] },
-  algorithmType: { type: String, default: 'asignacion' }
+  algorithmType: { type: String, default: 'asignacion' },
+  autoResolveRequest: { type: Number, default: 0 }
 })
 
 const emit = defineEmits([
-  'back', 'show-instructions', 'save', 'open-load', 'clear',
-  'show-report', 'create-node', 'create-edge', 'edit-node', 'edit-edge',
+  'back', 'save', 'open-load', 'clear',
+  'show-report', 'load-delizia-case', 'create-node', 'create-edge', 'edit-node', 'edit-edge',
   'delete-node', 'delete-edge', 'clear-optimal', 'solution-found'
 ])
 
@@ -331,11 +344,11 @@ const canvasContainerRef = ref(null)
 const svgRef = ref(null)
 
 const tools = [
-  { id: 'node', label: 'Nodo', icon: Plus, description: 'Crear nodos (toca lienzo)' },
-  { id: 'connect', label: 'Conectar', icon: Link, description: 'Conectar 2 nodos' },
-  { id: 'move', label: 'Mover', icon: Hand, description: 'Arrastrar nodos' },
-  { id: 'delete', label: 'Borrar', icon: Eraser, description: 'Eliminar con confirmación' },
-  { id: 'edit', label: 'Editar', icon: Pencil, description: 'Editar (nodos o aristas)' }
+  { id: 'node', label: 'Nodo', icon: Plus, description: 'Crear un nodo en el lienzo' },
+  { id: 'connect', label: 'Conectar', icon: Link, description: 'Conectar un nodo de origen con uno de destino' },
+  { id: 'move', label: 'Mover', icon: Hand, description: 'Mover un nodo en el lienzo' },
+  { id: 'delete', label: 'Borrar', icon: Eraser, description: 'Eliminar un nodo o una conexión con confirmación' },
+  { id: 'edit', label: 'Editar', icon: Pencil, description: 'Editar el nombre, color o costo de un elemento' }
 ]
 
 const activeTool = ref('node')
@@ -402,6 +415,16 @@ const getModeDescription = () => {
 
 const truncateLabel = (label) => {
   if (!label) return ''
+  const deliziaLabels = {
+    Achacachi: 'Achaca',
+    Batallas: 'Batall',
+    Patacamaya: 'Pataca',
+    'Línea 1: UHT': 'L1 UHT',
+    'Línea 2: Yogurt': 'L2 Yog',
+    'Línea 3: Saborizada': 'L3 Sab',
+    'Línea 4: Derivados': 'L4 Der'
+  }
+  if (deliziaLabels[label]) return deliziaLabels[label]
   return label.length > 6 ? label.slice(0, 5) + '..' : label
 }
 
@@ -429,27 +452,37 @@ const openSolverChoiceModal = () => {
 }
 
 const handleSolverChoice = (mode) => {
+  executeSolver(mode)
+
+  showSolverChoiceModal.value = false
+  showMatrixModal.value = false
+  isStepsModalOpen.value = true
+}
+
+const executeSolver = (mode, currency = null) => {
   solverMode.value = mode
   const result = solveAlgorithm(props.nodes, props.edges, mode)
 
   solverResult.value = {
     ...result,
     mode: mode,
-    modo: mode
+    modo: mode,
+    ...(currency ? { currency } : {})
   }
 
   emit('solution-found', solverResult.value)
-
-  showSolverChoiceModal.value = false
-  showMatrixModal.value = false
-  isStepsModalOpen.value = true
-  showFloatingSummary.value = true // Activa la tarjeta flotante inferior
+  showFloatingSummary.value = true
 }
 
-const executeSolver = (mode) => {
-  solverMode.value = mode
-  solverResult.value = solveAlgorithm(props.nodes, props.edges, mode)
-}
+watch(
+  () => props.autoResolveRequest,
+  async (request) => {
+    if (!request) return
+    await nextTick()
+    executeSolver('minimize', 'Bs.')
+  },
+  { flush: 'post', immediate: true }
+)
 
 // ============================================================
 // Quitar la solución cuando ya no corresponde al grafo
@@ -550,7 +583,7 @@ const processedEdges = computed(() => {
     return {
       id: edge.id, sourceId: edge.sourceId, targetId: edge.targetId, weight: edge.weight,
       path, labelX, labelY, rectW,
-      color: '#64748b', markerId: 'arrow-assignment-slate', isOptimal,
+      color: '#94A3B8', markerId: 'arrow-assignment-slate', isOptimal,
       customColor: edge.color
     }
   }).filter(Boolean)
@@ -873,13 +906,13 @@ const onTouchEnd = () => {
 .stat-number { color: var(--text-primary); font-weight: 600; }
 
 .stat-badge-optimal {
-  background-color: rgba(0, 242, 255, 0.15);
-  border-color: rgba(0, 242, 255, 0.4);
-  color: #00f2ff;
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-text);
 }
 
 .btn-clear-opt {
-  background: transparent; border: none; color: #00f2ff;
+  background: transparent; border: none; color: var(--color-text);
   cursor: pointer; font-size: 0.7rem; padding: 0 0.2rem;
 }
 
@@ -900,56 +933,16 @@ const onTouchEnd = () => {
   }
 }
 
-.btn-matrix {
-  background-color: var(--accent-soft-bg);
-  border-color: var(--accent-solid);
-  color: var(--accent-solid);
-}
-
-.btn-resolver {
-  background: linear-gradient(135deg, var(--accent-start, #a855f7) 0%, var(--accent-end, #d946ef) 100%);
-  color: #ffffff !important;
-  border: none !important;
-  font-weight: 600;
-}
-
-.btn-resolver:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 2px 10px var(--accent-soft-bg);
-}
-
-.btn-save-graph {
-  background-color: #dcfce7;
-  border-color: #86efac;
-  color: #16a34a;
-}
-
-[data-theme='dark'] .btn-save-graph {
-  background-color: rgba(22, 163, 74, 0.15);
-  border-color: rgba(74, 222, 128, 0.35);
-  color: #4ade80;
-}
-
-.btn-load-graph {
-  background-color: #dbeafe;
-  border-color: #93c5fd;
-  color: #2563eb;
-}
-
-[data-theme='dark'] .btn-load-graph {
-  background-color: rgba(37, 99, 235, 0.15);
-  border-color: rgba(96, 165, 250, 0.35);
-  color: #60a5fa;
-}
+.btn-matrix { border-color: var(--color-primary); color: var(--color-primary); }
 
 .btn-text {
   padding: 0.4rem 0.6rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-primary);
   border-radius: 0.5rem;
   font-size: 0.7rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -957,6 +950,7 @@ const onTouchEnd = () => {
   transition: all 0.15s ease;
   white-space: nowrap;
   min-height: 2.5rem;
+  text-decoration: none;
 }
 
 @media (min-width: 640px) {
@@ -969,18 +963,26 @@ const onTouchEnd = () => {
 }
 
 .btn-text:active { transform: scale(0.95); }
+.btn-text.btn-resolver, .btn-text.btn-delizia-case {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.btn-text.btn-resolver:hover, .btn-text.btn-delizia-case:hover { background: var(--color-accent-hover); }
+.btn-text:not(.btn-resolver):not(.btn-delizia-case):not(.btn-danger):hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
 
 .btn-danger {
-  background-color: #fef2f2;
-  border-color: #fca5a5;
-  color: #ef4444;
+  background-color: #FFFFFF;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
-[data-theme='dark'] .btn-danger {
-  background-color: rgba(239, 68, 68, 0.15);
-  border-color: rgba(248, 113, 113, 0.35);
-  color: #f87171;
-}
+.btn-danger:hover { background: var(--color-accent); color: #FFFFFF; }
 
 .btn-icon { width: 0.9rem; height: 0.9rem; }
 
@@ -994,11 +996,11 @@ const onTouchEnd = () => {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  z-index: 25;
-  background-color: var(--bg-surface);
+  z-index: 15;
+  background-color: var(--color-primary);
   padding: 0.5rem 0.4rem;
   border-radius: 0.75rem;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--color-primary-dark);
   box-shadow: 0 4px 12px var(--shadow-color);
 }
 
@@ -1015,7 +1017,7 @@ const onTouchEnd = () => {
   border: 2px solid transparent;
   border-radius: 0.5rem;
   background: transparent;
-  color: var(--text-secondary);
+  color: #FFFFFF;
   cursor: pointer;
   transition: all 0.15s ease;
   min-width: 3.2rem;
@@ -1026,13 +1028,13 @@ const onTouchEnd = () => {
   .tool-btn { min-width: 3.8rem; min-height: 3.8rem; padding: 0.5rem 0.4rem; }
 }
 
-.tool-btn:hover { background-color: var(--bg-surface-2); }
+.tool-btn:hover { background-color: rgba(255, 255, 255, .16); color: #FFFFFF; }
 .tool-btn:active { transform: scale(0.92); }
 
-.tool-active {
-  border-color: var(--accent-solid);
-  background-color: var(--accent-soft-bg);
-  color: var(--accent-solid);
+.tool-btn.tool-active, .tool-btn.tool-active:hover {
+  border-color: var(--color-secondary);
+  background-color: var(--color-secondary);
+  color: var(--color-text);
 }
 
 .tool-icon { width: 1.2rem; height: 1.2rem; }
@@ -1109,21 +1111,8 @@ const onTouchEnd = () => {
   text-align: center;
 }
 
-.delete-tip { background-color: #fef2f2; border-color: #ef4444; color: #ef4444; }
-
-[data-theme='dark'] .delete-tip {
-  background-color: rgba(239, 68, 68, 0.15);
-  border-color: rgba(248, 113, 113, 0.35);
-  color: #f87171;
-}
-
-.edit-tip { background-color: #eff6ff; border-color: #3b82f6; color: #3b82f6; }
-
-[data-theme='dark'] .edit-tip {
-  background-color: rgba(59, 130, 246, 0.15);
-  border-color: rgba(96, 165, 250, 0.35);
-  color: #60a5fa;
-}
+.delete-tip { background-color: #FFFFFF; border-color: var(--color-accent); color: var(--color-accent); }
+.edit-tip { background-color: #FFFFFF; border-color: var(--color-primary-dark); color: var(--color-primary-dark); }
 
 .pulse-dot {
   width: 0.5rem;
@@ -1133,8 +1122,8 @@ const onTouchEnd = () => {
   animation: pulse 1s infinite;
 }
 
-.delete-tip .pulse-dot { background-color: #ef4444; }
-.edit-tip .pulse-dot { background-color: #3b82f6; }
+.delete-tip .pulse-dot { background-color: var(--color-accent); }
+.edit-tip .pulse-dot { background-color: var(--color-primary-dark); }
 
 @keyframes pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -1174,11 +1163,11 @@ const onTouchEnd = () => {
 .edge-highlight { stroke-width: 4px; filter: brightness(1.2); }
 
 .edge-optimal-flow {
-  stroke: #00f2ff !important;
+  stroke: #E31E24 !important;
   stroke-width: 4px !important;
   stroke-dasharray: 6 3;
   animation: dashFlow 1s linear infinite;
-  filter: drop-shadow(0 0 6px rgba(0, 242, 255, 0.6));
+  filter: drop-shadow(0 0 5px rgba(227, 30, 36, .35));
 }
 
 @keyframes dashFlow {
@@ -1196,8 +1185,8 @@ const onTouchEnd = () => {
 }
 
 .edge-rect-optimal {
-  stroke: #00f2ff !important;
-  fill: var(--bg-surface-2) !important;
+  stroke: #E31E24 !important;
+  fill: #FFD100 !important;
 }
 
 .edge-text {
@@ -1208,7 +1197,7 @@ const onTouchEnd = () => {
   fill: var(--text-primary);
 }
 
-.edge-text-optimal { fill: #00f2ff !important; font-weight: 800; }
+.edge-text-optimal { fill: #1A1A1A !important; font-weight: 800; }
 
 .node-circle {
   fill: var(--bg-surface);
@@ -1216,19 +1205,11 @@ const onTouchEnd = () => {
   stroke-width: 2.5px;
   transition: all 0.15s ease-in-out;
 
-  filter:
-    drop-shadow(0 0 2px var(--node-color, #94a3b8))
-    drop-shadow(0 0 6px rgba(148, 163, 184, 0.35));
-}
-
-[data-theme='light'] .node-circle {
-  filter:
-    drop-shadow(0 0 3px rgba(168, 85, 247, 0.20))
-    drop-shadow(0 0 6px rgba(168, 85, 247, 0.10));
+  filter: drop-shadow(0 2px 4px rgba(15, 76, 108, .14));
 }
 
 .node-circle-optimal {
-  stroke: #00f2ff !important;
+  stroke: #E31E24 !important;
   stroke-width: 3.5px !important;
 }
 
@@ -1260,7 +1241,7 @@ const onTouchEnd = () => {
 .node-hover .node-circle { stroke-width: 3px; }
 
 .node-delete-mode .node-circle {
-  stroke: #ef4444;
+  stroke: var(--color-accent);
   stroke-dasharray: 4 4;
 }
 
@@ -1281,22 +1262,22 @@ const onTouchEnd = () => {
 }
 
 .modal-card {
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   width: 100%;
   max-width: 720px;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
-  color: #f8fafc;
+  box-shadow: 0 20px 25px -5px var(--shadow-color);
+  color: var(--color-text);
   overflow: hidden;
 }
 
 .modal-header {
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1311,31 +1292,31 @@ const onTouchEnd = () => {
 .modal-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--color-text);
   margin: 0;
 }
 
 .algorithm-badge {
-  background: #312e81;
-  color: #a5b4fc;
+  background: color-mix(in srgb, var(--color-primary) 14%, white);
+  color: var(--color-primary-dark);
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.25rem 0.6rem;
   border-radius: 9999px;
-  border: 1px solid #4338ca;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, white);
 }
 
 .btn-close-icon {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--color-muted);
   font-size: 1.5rem;
   cursor: pointer;
   line-height: 1;
   transition: color 0.2s;
 }
 
-.btn-close-icon:hover { color: #f8fafc; }
+.btn-close-icon:hover { color: var(--color-text); }
 
 .modal-body {
   padding: 1.5rem;
@@ -1352,8 +1333,8 @@ const onTouchEnd = () => {
 }
 
 .metric-card {
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 1rem;
   display: flex;
@@ -1361,17 +1342,14 @@ const onTouchEnd = () => {
   gap: 0.25rem;
 }
 
-.metric-card.highlight {
-  border-color: #6366f1;
-  background: rgba(99, 102, 241, 0.1);
-}
+.metric-card.highlight { border-color: var(--color-secondary); background: color-mix(in srgb, var(--color-secondary) 24%, white); }
 
-.metric-label { font-size: 0.85rem; color: #94a3b8; }
+.metric-label { font-size: 0.85rem; color: var(--color-muted); }
 
 .metric-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: var(--color-primary-dark);
 }
 
 .section-container {
@@ -1383,12 +1361,12 @@ const onTouchEnd = () => {
 .section-heading {
   font-size: 1rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--color-text);
   margin: 0;
 }
 
 .table-wrapper {
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1401,22 +1379,22 @@ const onTouchEnd = () => {
 }
 
 .result-table th, .step-matrix-table th {
-  background: #0f172a;
-  color: #94a3b8;
+  background: var(--color-primary);
+  color: #FFFFFF;
   padding: 0.75rem;
   font-weight: 600;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .result-table td, .step-matrix-table td {
   padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid #1e293b;
-  color: #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
 }
 
 .font-medium { font-weight: 500; }
-.arrow-cell { color: #6366f1; }
-.cost-badge { color: #38bdf8; font-weight: 600; }
+.arrow-cell { color: var(--color-primary); }
+.cost-badge { color: var(--color-primary-dark); font-weight: 600; }
 
 .steps-accordion {
   display: flex;
@@ -1425,62 +1403,62 @@ const onTouchEnd = () => {
 }
 
 .step-card {
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 1rem;
 }
 
 .step-title {
   font-weight: 600;
-  color: #818cf8;
+  color: var(--color-primary-dark);
   display: block;
   margin-bottom: 0.25rem;
 }
 
 .step-desc {
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: var(--color-muted);
   margin: 0 0 0.75rem 0;
 }
 
 .matrix-preview-wrapper { overflow-x: auto; }
 
-.step-matrix-table { border: 1px solid #334155; }
+.step-matrix-table { border: 1px solid var(--color-border); }
 
 .step-matrix-table td, .step-matrix-table th {
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border);
 }
 
 .corner-cell, .row-label-cell {
-  background: #1e293b !important;
-  color: #94a3b8;
+  background: #F1F5F9 !important;
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .zero-cell {
-  background: rgba(234, 179, 8, 0.15);
-  color: #facc15;
+  background: color-mix(in srgb, var(--color-secondary) 24%, white);
+  color: var(--color-text);
   font-weight: 700;
 }
 
 .assigned-cell {
-  background: rgba(34, 197, 94, 0.25) !important;
-  color: #4ade80 !important;
+  background: color-mix(in srgb, var(--color-secondary) 35%, white) !important;
+  color: var(--color-text) !important;
   font-weight: 700;
-  border: 1px solid #22c55e !important;
+  border: 1px solid var(--color-accent) !important;
 }
 
 .modal-footer {
   padding: 1rem 1.5rem;
-  border-top: 1px solid #334155;
+  border-top: 1px solid var(--color-border);
   display: flex;
   justify-content: flex-end;
-  background: #0f172a;
+  background: var(--color-surface);
 }
 
 .btn-primary {
-  background: #6366f1;
+  background: var(--color-accent);
   color: #ffffff;
   border: none;
   padding: 0.5rem 1.25rem;
@@ -1490,5 +1468,5 @@ const onTouchEnd = () => {
   transition: background 0.2s;
 }
 
-.btn-primary:hover { background: #4f46e5; }
+.btn-primary:hover { background: var(--color-accent-hover); }
 </style>

@@ -3,45 +3,29 @@
     <Navbar
       v-if="currentView !== 'canvas'"
       :current="currentView"
-      :theme="theme"
       @navigate="goTo"
-      @toggle-theme="toggleTheme"
     />
 
     <HomeView v-if="currentView === 'home'" @navigate="goTo" />
 
-    <SectionView
+    <ExampleView
       v-else-if="currentView === 'ejemplo'"
-      title="Ejemplo aplicativo"
-      eyebrow="PLANTA DELIZIA"
-      description="Pendiente: aquí se presentará el contexto del problema real de asignación de la planta Delizia."
-      :show-action="true"
-      @navigate="goTo"
+      @resolve-delizia="startDeliziaCase({ autoResolve: true })"
     />
 
-    <SectionView
-      v-else-if="currentView === 'teoria'"
-      title="Método Húngaro"
-      eyebrow="ALGORITMO DE ASIGNACIÓN"
-      description="Pendiente: aquí se desarrollará el marco teórico, las etapas del Método Húngaro y su aplicación al problema de Delizia."
-      :show-action="true"
-      @navigate="goTo"
-    />
+    <ReportView v-else-if="currentView === 'teoria'" />
 
-    <SectionView
-      v-else-if="currentView === 'about'"
-      title="Quiénes Somos"
-      description="Pendiente"
-    />
+    <AboutView v-else-if="currentView === 'about'" />
 
     <AssignmentCanvas
       v-else
+      :key="canvasInstanceKey"
       :nodes="nodes"
       :edges="edges"
       :optimal-edge-ids="optimalAssignmentEdges"
+      :auto-resolve-request="autoResolveRequest"
       algorithm-type="asignacion"
       @back="goTo('home')"
-      @show-instructions="openManual"
       @show-report="openReport"
       @open-load="openAssignmentGraphs"
       @save="handleSaveGraph"
@@ -54,6 +38,7 @@
       @delete-edge="handleDeleteEdgeRequest"
       @clear-optimal="optimalAssignmentEdges = []"
       @solution-found="handleSolutionFound"
+      @load-delizia-case="startDeliziaCase()"
     />
 
     <Footer v-if="currentView !== 'canvas'" />
@@ -109,17 +94,21 @@
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import AssignmentCanvas from './components/AssignmentCanvas.vue'
 import CustomModal from './components/CustomModal.vue'
+import ExampleView from './components/ExampleView.vue'
 import Footer from './components/Footer.vue'
 import HomeView from './components/HomeView.vue'
 import Navbar from './components/Navbar.vue'
-import SectionView from './components/SectionView.vue'
+import AboutView from './components/AboutView.vue'
+import ReportView from './components/ReportView.vue'
+import { DELIZIA_COSTS, DELIZIA_LINES, DELIZIA_ORIGINS } from './config/deliziaCase'
 import { getViewRoute, parseAppRoute } from './config/routes'
 
 const currentView = ref(parseAppRoute(window.location.pathname))
-const theme = ref('light')
 const nodes = ref([])
 const edges = ref([])
 const optimalAssignmentEdges = ref([])
+const autoResolveRequest = ref(0)
+const canvasInstanceKey = ref(0)
 const currentGraphIndex = ref(-1)
 const savedAssignmentGraphs = ref([])
 const showAssignmentGraphSelector = ref(false)
@@ -136,11 +125,11 @@ const modal = reactive({
   quickFill: false,
   quickFillValue: '',
   showColorPicker: false,
-  initialColor: '#64748b'
+  initialColor: '#20A9D3'
 })
 
 const setBrowserRoute = (path, replace = false) => {
-  if (window.location.pathname === path) return
+  if (`${window.location.pathname}${window.location.search}` === path) return
   const method = replace ? 'replaceState' : 'pushState'
   window.history[method]({}, '', path)
 }
@@ -158,24 +147,70 @@ const goTo = (destination) => {
 
 const syncRoute = () => {
   currentView.value = parseAppRoute(window.location.pathname)
+  if (currentView.value === 'canvas') loadDeliziaCaseFromLocation()
+}
+
+const loadDeliziaCase = ({ autoResolve = false } = {}) => {
+  const canvasWidth = window.innerWidth
+  const canvasHeight = Math.max(400, window.innerHeight - 120)
+  const sourceX = Math.max(110, Math.min(220, canvasWidth * 0.18))
+  const targetX = Math.max(sourceX + 160, canvasWidth - 90)
+  const rowY = (index) => canvasHeight * (index + 1) / 5
+
+  const originNodes = DELIZIA_ORIGINS.map((label, index) => ({
+    id: `delizia-origin-${index + 1}`,
+    label,
+    x: sourceX,
+    y: rowY(index),
+    color: '#20A9D3'
+  }))
+  const destinationNodes = DELIZIA_LINES.map((label, index) => ({
+    id: `delizia-line-${index + 1}`,
+    label,
+    x: targetX,
+    y: rowY(index),
+    color: '#0F4C6C'
+  }))
+
+  nodes.value = [...originNodes, ...destinationNodes]
+  edges.value = DELIZIA_COSTS.flatMap((row, rowIndex) =>
+    row.map((weight, colIndex) => ({
+      id: `delizia-edge-${rowIndex + 1}-${colIndex + 1}`,
+      sourceId: originNodes[rowIndex].id,
+      targetId: destinationNodes[colIndex].id,
+      weight
+    }))
+  )
+  optimalAssignmentEdges.value = []
+  currentGraphIndex.value = -1
+  canvasInstanceKey.value += 1
+  currentView.value = 'canvas'
+
+  const query = `?caso=delizia${autoResolve ? '&autoresolver=true' : ''}`
+  setBrowserRoute(`${getViewRoute('asignacion')}${query}`)
+  if (autoResolve) autoResolveRequest.value += 1
+  else autoResolveRequest.value = 0
+}
+
+const loadDeliziaCaseFromLocation = () => {
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('caso') !== 'delizia') return
+  loadDeliziaCase({ autoResolve: params.get('autoresolver') === 'true' })
+}
+
+const startDeliziaCase = ({ autoResolve = false } = {}) => {
+  loadDeliziaCase({ autoResolve })
 }
 
 watch(currentView, (view) => {
   document.body.classList.toggle('canvas-lock', view === 'canvas')
 })
 
-const toggleTheme = () => {
-  theme.value = theme.value === 'dark' ? 'light' : 'dark'
-  document.documentElement.setAttribute('data-theme', theme.value)
-  localStorage.setItem('asigncost-delizia-theme', theme.value)
-}
-
 onMounted(() => {
-  const savedTheme = localStorage.getItem('asigncost-delizia-theme')
-  if (savedTheme === 'dark' || savedTheme === 'light') theme.value = savedTheme
-  document.documentElement.setAttribute('data-theme', theme.value)
+  document.documentElement.setAttribute('data-theme', 'light')
   document.body.classList.toggle('canvas-lock', currentView.value === 'canvas')
   window.addEventListener('popstate', syncRoute)
+  if (currentView.value === 'canvas') loadDeliziaCaseFromLocation()
 })
 
 onUnmounted(() => {
@@ -195,7 +230,7 @@ const openModal = (config) => {
     quickFill: false,
     quickFillValue: '',
     showColorPicker: false,
-    initialColor: '#64748b'
+    initialColor: '#20A9D3'
   }, config)
   modalCallback.value = config.callback || null
   showModal.value = true
@@ -207,8 +242,7 @@ const handleModalSubmit = (payload) => {
   if (callback) callback(payload)
 }
 
-const openReport = () => window.open(encodeURI('/Informe Técnico - AsignCost.pdf'), '_blank', 'noopener')
-const openManual = () => window.open(encodeURI('/Manual de Uso - Pizarra de Asignación (AsignCost).pdf'), '_blank', 'noopener')
+const openReport = () => goTo('teoria')
 
 const getNextQuickName = () => {
   const usedLabels = new Set(nodes.value.map((node) => String(node.label).toUpperCase()))
@@ -271,7 +305,7 @@ const handleEditNodeRequest = (node) => {
     type: 'input',
     initialValue: node.label,
     showColorPicker: true,
-    initialColor: node.color || '#64748b',
+    initialColor: node.color || '#20A9D3',
     callback: ({ value, color }) => {
       const label = String(value).trim()
       if (!label) return
@@ -298,7 +332,7 @@ const handleEditEdgeRequest = (edge) => {
     type: 'number',
     initialValue: edge.weight,
     showColorPicker: true,
-    initialColor: edge.color || '#64748b',
+    initialColor: edge.color || '#94A3B8',
     callback: ({ value, color }) => {
       const weight = Number(value)
       if (!Number.isFinite(weight)) return
@@ -452,7 +486,7 @@ const handleSolutionFound = (result) => {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(8, 10, 20, .62);
+  background: rgba(26, 26, 26, .38);
   backdrop-filter: blur(7px);
 }
 .selector-modal {
@@ -465,7 +499,7 @@ const handleSolutionFound = (result) => {
   border-radius: 1.25rem;
   background: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow: 0 25px 80px rgba(0, 0, 0, .35);
+  box-shadow: 0 25px 80px rgba(15, 76, 108, .18);
 }
 .selector-header, .selector-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.4rem; }
 .selector-header { border-bottom: 1px solid var(--border-color); }
@@ -476,12 +510,14 @@ const handleSolutionFound = (result) => {
 .saved-graph { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem; border: 1px solid var(--border-color); border-radius: .75rem; }
 .saved-graph-open { display: grid; flex: 1; gap: .2rem; border: 0; background: none; color: var(--text-primary); text-align: left; cursor: pointer; }
 .saved-graph-open span, .saved-graph-open small { color: var(--text-secondary); font-size: .78rem; }
-.delete-graph { padding: .45rem .65rem; border: 1px solid rgba(239, 68, 68, .3); border-radius: .55rem; background: transparent; color: #dc2626; cursor: pointer; }
+.delete-graph { padding: .45rem .65rem; border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent); border-radius: .55rem; background: transparent; color: var(--color-accent); cursor: pointer; }
 .empty-list { padding: 1.5rem 0; color: var(--text-secondary); text-align: center; }
 .selector-footer { justify-content: flex-end; border-top: 1px solid var(--border-color); }
 .primary-button, .secondary-button { padding: .7rem .95rem; border-radius: .65rem; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
-.primary-button { border: 0; background: linear-gradient(135deg, var(--accent-start), var(--accent-end)); color: white; }
-.secondary-button { border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); }
+.primary-button { border: 0; background: var(--color-accent); color: #FFFFFF; }
+.primary-button:hover { background: var(--color-accent-hover); }
+.secondary-button { border: 1px solid var(--color-primary); background: #FFFFFF; color: var(--color-primary); }
+.secondary-button:hover { background: var(--color-primary); color: #FFFFFF; }
 @media (max-width: 520px) {
   .selector-header, .selector-footer { padding: 1rem; }
   .saved-graphs { padding: .75rem 1rem; }

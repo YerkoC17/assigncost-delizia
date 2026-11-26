@@ -211,8 +211,8 @@ const formatCost = (val) => {
 </script>
 
 <template>
-  <div v-if="show" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fade-in">
-    <div class="relative w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+  <div v-if="show" class="steps-modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fade-in">
+    <div class="steps-modal-panel relative w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       
       <!-- Encabezado -->
       <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/90">
@@ -226,7 +226,7 @@ const formatCost = (val) => {
           </div>
         </div>
         
-        <button @click="emit('close')" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+        <button @click="emit('close')" class="steps-modal-close p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
           <X class="w-5 h-5" />
         </button>
       </div>
@@ -488,7 +488,7 @@ const formatCost = (val) => {
           <button 
             @click="nextStep" 
             :disabled="currentStep === maxSteps - 1"
-            class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold flex items-center gap-2 hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none transition shadow-lg shadow-indigo-600/20"
+            class="steps-next-button px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold flex items-center gap-2 hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none transition shadow-lg shadow-indigo-600/20"
           >
             Siguiente
             <ChevronRight class="w-4 h-4" />
@@ -499,6 +499,66 @@ const formatCost = (val) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.steps-modal-overlay { background-color: rgba(26, 26, 26, .42); }
+.steps-modal-panel { border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.steps-modal-close:hover { color: var(--color-text); }
+.steps-next-button { background-color: var(--color-accent) !important; color: #FFFFFF !important; }
+.steps-next-button:hover { background-color: var(--color-accent-hover) !important; }
+
+.steps-modal-panel :deep([class*="bg-slate-900"]),
+.steps-modal-panel :deep([class*="bg-slate-800"]) {
+  background-color: var(--color-surface) !important;
+}
+.steps-modal-panel :deep([class*="bg-slate-700"]) {
+  background-color: #F1F5F9 !important;
+}
+.steps-modal-panel :deep([class*="text-slate-100"]),
+.steps-modal-panel :deep([class*="text-slate-200"]),
+.steps-modal-panel :deep([class*="text-slate-300"]) {
+  color: var(--color-text) !important;
+}
+.steps-modal-panel :deep([class*="text-slate-400"]),
+.steps-modal-panel :deep([class*="text-slate-500"]) {
+  color: var(--color-muted) !important;
+}
+.steps-modal-panel :deep([class*="border-slate-"]) {
+  border-color: var(--color-border) !important;
+}
+.steps-modal-panel :deep([class*="bg-indigo-"]) {
+  background-color: color-mix(in srgb, var(--color-primary) 14%, white) !important;
+}
+.steps-modal-panel :deep([class*="text-indigo-"]) {
+  color: var(--color-primary-dark) !important;
+}
+.steps-modal-panel :deep([class*="border-indigo-"]) {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, white) !important;
+}
+.steps-modal-panel :deep([class*="bg-emerald-"]) {
+  background-color: color-mix(in srgb, var(--color-secondary) 28%, white) !important;
+}
+.steps-modal-panel :deep([class*="text-emerald-"]) {
+  color: var(--color-primary-dark) !important;
+}
+.steps-modal-panel :deep([class*="border-emerald-"]) {
+  border-color: color-mix(in srgb, var(--color-secondary) 65%, white) !important;
+}
+.steps-modal-panel :deep([class*="bg-amber-"]) {
+  background-color: color-mix(in srgb, var(--color-secondary) 32%, white) !important;
+}
+.steps-modal-panel :deep([class*="text-amber-"]) {
+  color: var(--color-text) !important;
+}
+.steps-modal-panel :deep([class*="border-amber-"]) {
+  border-color: var(--color-secondary) !important;
+}
+.steps-modal-panel :deep(table thead th) {
+  background: var(--color-primary) !important;
+  color: #FFFFFF !important;
+}
+.steps-modal-panel :deep(table td) { color: var(--color-text); }
+</style>
 
 <style scoped>
 .carousel-enter-active,

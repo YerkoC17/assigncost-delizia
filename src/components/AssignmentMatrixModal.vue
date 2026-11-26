@@ -237,22 +237,22 @@ const choose = (m) => emit('resolve', m)
   position: fixed; inset: 0; z-index: 100;
   display: flex; align-items: center; justify-content: center;
   padding: 0.5rem;
-  background-color: rgba(15, 23, 42, 0.65);
+  background-color: rgba(26, 26, 26, .42);
   backdrop-filter: blur(6px);
 }
 
 /* ===== CONTENEDOR ===== */
 .matrix-container {
   background-color: var(--bg-surface, #ffffff);
-  color: var(--text-primary, #1e293b);
-  border: 1px solid var(--border-color, #e2e8f0);
+  color: var(--text-primary, #1A1A1A);
+  border: 1px solid var(--border-color, #E2E8F0);
   border-radius: 1rem;
   width: 100%;
   max-width: 95vw;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 20px 60px rgba(15, 76, 108, .18);
   overflow: hidden;
 }
 
@@ -267,8 +267,8 @@ const choose = (m) => emit('resolve', m)
 .matrix-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
-  background: linear-gradient(135deg, #a855f7 0%, #d946ef 100%);
+  border-bottom: 1px solid var(--border-color, #E2E8F0);
+  background: var(--color-primary);
   flex-shrink: 0;
 }
 .header-left {
@@ -304,7 +304,7 @@ const choose = (m) => emit('resolve', m)
 }
 .modal-title {
   font-size: 1.1rem; font-weight: 700;
-  color: var(--text-primary, #1e293b);
+  color: var(--text-primary, #1A1A1A);
   margin: 0;
 }
 .modal-subtitle {
@@ -336,11 +336,11 @@ const choose = (m) => emit('resolve', m)
 .btn-choice-title { font-size: 0.9rem; font-weight: 700; }
 .btn-choice-desc { font-size: 0.7rem; font-weight: 400; opacity: 0.9; }
 
-.btn-minimize { background-color: #3b82f6; }
-.btn-minimize:hover { background-color: #2563eb; }
+.btn-minimize { background-color: var(--color-accent); }
+.btn-minimize:hover { background-color: var(--color-accent-hover); }
 
-.btn-maximize { background-color: #10b981; }
-.btn-maximize:hover { background-color: #059669; }
+.btn-maximize { background-color: var(--color-primary-dark); }
+.btn-maximize:hover { background-color: var(--color-primary); }
 
 /* ===== TABLA ===== */
 .matrix-scroll {
@@ -353,7 +353,7 @@ const choose = (m) => emit('resolve', m)
 .matrix-table {
   width: 100%; border-collapse: collapse;
   font-size: 0.65rem; min-width: 250px;
-  color: var(--text-primary, #1e293b);
+  color: var(--text-primary, #1A1A1A);
 }
 @media (min-width: 640px) { .matrix-table { font-size: 0.8rem; } }
 
@@ -361,7 +361,7 @@ const choose = (m) => emit('resolve', m)
   padding: 0.35rem 0.3rem; text-align: center; font-weight: 600;
   border: 1px solid var(--border-color, #cbd5e1);
   background-color: var(--bg-surface-2, #f1f5f9);
-  color: var(--text-primary, #1e293b);
+  color: var(--text-primary, #1A1A1A);
   white-space: nowrap;
 }
 @media (min-width: 640px) {
@@ -373,25 +373,25 @@ const choose = (m) => emit('resolve', m)
   display: inline-block; vertical-align: -2px; margin-right: 0.2rem;
 }
 
-.th-corner { background-color: var(--bg-surface-2, #f1f5f9); }
+.th-corner { background-color: var(--color-primary); color: #FFFFFF; }
 .th-node {
-  background-color: rgba(99, 102, 241, 0.12);
-  color: #6366f1;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
 }
 .th-sum {
-  background-color: rgba(217, 119, 6, 0.15);
-  color: #d97706;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
 }
 .th-count {
-  background-color: rgba(37, 99, 235, 0.15);
-  color: #2563eb;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
 }
 
 .td-node {
   padding: 0.3rem 0.2rem; text-align: center; font-weight: 600;
   border: 1px solid var(--border-color, #cbd5e1);
   background-color: var(--bg-surface-2, #f1f5f9);
-  color: var(--text-primary, #1e293b);
+  color: var(--text-primary, #1A1A1A);
   white-space: nowrap;
 }
 @media (min-width: 640px) { .td-node { padding: 0.4rem 0.5rem; } }
@@ -400,7 +400,7 @@ const choose = (m) => emit('resolve', m)
   padding: 0.3rem 0.2rem; text-align: center;
   border: 1px solid var(--border-color, #cbd5e1);
   background-color: var(--bg-surface, #ffffff);
-  color: var(--text-primary, #1e293b);
+  color: var(--text-primary, #1A1A1A);
   font-weight: 500; min-width: 25px;
 }
 @media (min-width: 640px) { .td-cell { padding: 0.4rem 0.5rem; min-width: 40px; } }
@@ -410,14 +410,14 @@ const choose = (m) => emit('resolve', m)
 .td-sum {
   padding: 0.3rem 0.2rem; text-align: center; font-weight: 700;
   border: 1px solid var(--border-color, #cbd5e1);
-  background-color: rgba(217, 119, 6, 0.15);
-  color: #d97706;
+  background-color: color-mix(in srgb, var(--color-secondary) 24%, white);
+  color: var(--color-text);
 }
 .td-count {
   padding: 0.3rem 0.2rem; text-align: center; font-weight: 700;
   border: 1px solid var(--border-color, #cbd5e1);
-  background-color: rgba(37, 99, 235, 0.15);
-  color: #2563eb;
+  background-color: color-mix(in srgb, var(--color-primary) 12%, white);
+  color: var(--color-primary-dark);
 }
 @media (min-width: 640px) {
   .td-sum, .td-count { padding: 0.4rem 0.5rem; }
@@ -431,12 +431,12 @@ const choose = (m) => emit('resolve', m)
   white-space: nowrap;
 }
 .td-node-sum {
-  background-color: rgba(217, 119, 6, 0.2);
-  color: #d97706;
+  background-color: var(--color-secondary);
+  color: var(--color-text);
 }
 .td-node-count {
-  background-color: rgba(37, 99, 235, 0.2);
-  color: #2563eb;
+  background-color: color-mix(in srgb, var(--color-primary) 18%, white);
+  color: var(--color-primary-dark);
 }
 @media (min-width: 640px) {
   .td-node-sum, .td-node-count { padding: 0.4rem 0.5rem; }
@@ -450,14 +450,14 @@ const choose = (m) => emit('resolve', m)
 .td-sum-col {
   padding: 0.3rem 0.2rem; text-align: center; font-weight: 700;
   border: 1px solid var(--border-color, #cbd5e1);
-  background-color: rgba(217, 119, 6, 0.15);
-  color: #d97706;
+  background-color: color-mix(in srgb, var(--color-secondary) 24%, white);
+  color: var(--color-text);
 }
 .td-count-col {
   padding: 0.3rem 0.2rem; text-align: center; font-weight: 700;
   border: 1px solid var(--border-color, #cbd5e1);
-  background-color: rgba(37, 99, 235, 0.15);
-  color: #2563eb;
+  background-color: color-mix(in srgb, var(--color-primary) 12%, white);
+  color: var(--color-primary-dark);
 }
 @media (min-width: 640px) {
   .td-sum-col, .td-count-col { padding: 0.4rem 0.5rem; }
@@ -466,14 +466,14 @@ const choose = (m) => emit('resolve', m)
 .td-sum-total {
   padding: 0.3rem 0.2rem; text-align: center; font-weight: 700;
   border: 1px solid var(--border-color, #cbd5e1);
-  background-color: rgba(217, 119, 6, 0.3);
-  color: #b45309;
+  background-color: var(--color-secondary);
+  color: var(--color-text);
 }
 .td-count-total {
   padding: 0.3rem 0.2rem; text-align: center; font-weight: 700;
   border: 1px solid var(--border-color, #cbd5e1);
-  background-color: rgba(37, 99, 235, 0.3);
-  color: #1d4ed8;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
 }
 @media (min-width: 640px) {
   .td-sum-total, .td-count-total { padding: 0.4rem 0.5rem; }
@@ -483,8 +483,8 @@ const choose = (m) => emit('resolve', m)
 .matrix-footer {
   display: flex; flex-direction: column; align-items: center;
   gap: 0.5rem; padding: 0.75rem 1rem;
-  border-top: 1px solid var(--border-color, #e2e8f0);
-  background-color: var(--bg-surface-2, #f8fafc);
+  border-top: 1px solid var(--border-color, #E2E8F0);
+  background-color: var(--bg-surface-2, #F1F5F9);
   flex-shrink: 0;
 }
 @media (min-width: 640px) {
@@ -504,13 +504,13 @@ const choose = (m) => emit('resolve', m)
   width: 0.6rem; height: 0.6rem; border-radius: 50%;
   display: inline-block;
 }
-.dot-sum { background-color: #d97706; box-shadow: 0 0 6px rgba(217, 119, 6, 0.6); }
-.dot-count { background-color: #2563eb; box-shadow: 0 0 6px rgba(37, 99, 235, 0.6); }
+.dot-sum { background-color: var(--color-secondary); }
+.dot-count { background-color: var(--color-primary); }
 
 .btn-close-modal {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   padding: 0.5rem 1.5rem;
-  background: linear-gradient(135deg, #a855f7 0%, #d946ef 100%);
+  background: var(--color-primary);
   border: none; border-radius: 0.5rem; color: #ffffff;
   font-weight: 600; font-size: 0.8rem; cursor: pointer;
   transition: all 0.15s ease; min-height: 2.5rem; width: 100%;

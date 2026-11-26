@@ -30,24 +30,19 @@
       </button>
     </div>
 
-    <button class="theme-toggle" type="button" @click="$emit('toggle-theme')" :aria-label="theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-      <Sun v-if="theme === 'dark'" class="theme-icon" />
-      <Moon v-else class="theme-icon" />
-    </button>
   </nav>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { Menu, Moon, Sun, X } from '@lucide/vue'
+import { Menu, X } from '@lucide/vue'
 import { NAV_ITEMS } from '../config/routes'
 
 defineProps({
-  current: { type: String, default: 'home' },
-  theme: { type: String, default: 'light' }
+  current: { type: String, default: 'home' }
 })
 
-const emit = defineEmits(['navigate', 'toggle-theme'])
+const emit = defineEmits(['navigate'])
 const menuOpen = ref(false)
 
 const navigateTo = (id) => {
@@ -69,16 +64,9 @@ const navigateTo = (id) => {
   justify-content: space-between;
   gap: 1rem;
   padding: .75rem 1.5rem;
-  background: rgba(27, 41, 71, .88);
-  border-bottom: 1px solid rgba(247, 247, 182, .18);
-  box-shadow: 0 4px 30px rgba(27, 41, 71, .25);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-}
-
-[data-theme='dark'] .navbar {
-  background: rgba(0, 0, 0, .78);
-  border-bottom-color: rgba(255, 255, 255, .05);
+  background: var(--color-primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-primary-dark) 30%, transparent);
+  box-shadow: 0 4px 24px rgba(15, 76, 108, .18);
 }
 
 .navbar-brand {
@@ -93,16 +81,13 @@ const navigateTo = (id) => {
 
 .brand-logo { width: 1.75rem; height: 1.75rem; }
 .brand-edge { stroke-width: 3px; stroke-linecap: round; }
-.edge-a { stroke: var(--accent-start); }
-.edge-b { stroke: var(--accent-end); }
-.edge-c { stroke: #ec4899; }
-.brand-node { stroke: var(--bg-surface); stroke-width: 1.5px; }
-.node-a { fill: var(--accent-start); }
-.node-b { fill: #ec4899; }
-.node-c { fill: var(--accent-end); }
+.edge-a, .edge-b, .edge-c { stroke: #fff; }
+.brand-node { stroke: var(--color-primary-dark); stroke-width: 1.5px; }
+.node-a, .node-b { fill: #fff; }
+.node-c { fill: var(--color-secondary); }
 
 .brand-name {
-  color: #fff;
+  color: #FFFFFF;
   font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: -.03em;
@@ -122,14 +107,18 @@ const navigateTo = (id) => {
   border: 0;
   border-radius: .6rem;
   background: none;
-  color: rgba(255, 255, 255, .78);
+  color: rgba(255, 255, 255, .92);
   font: inherit;
   font-size: .85rem;
   cursor: pointer;
 }
 
-.nav-link:hover, .nav-link-active { color: #fff; }
-.nav-link-active { text-shadow: 0 0 14px rgba(233, 111, 146, .75); }
+.nav-link:hover { color: #fff; background: rgba(255, 255, 255, .14); }
+.nav-link.nav-link-active, .nav-link.nav-link-active:hover {
+  color: var(--color-text);
+  background: var(--color-secondary);
+  font-weight: 700;
+}
 .nav-link-active::after {
   position: absolute;
   right: 20%;
@@ -137,32 +126,31 @@ const navigateTo = (id) => {
   left: 20%;
   height: 2px;
   border-radius: 2px;
-  background: #f7f7b6;
+  background: var(--color-secondary);
   content: '';
+  display: none;
 }
 
-.theme-toggle, .menu-toggle {
+.menu-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 2.4rem;
   height: 2.4rem;
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: .55rem;
   background: rgba(255, 255, 255, .12);
   color: white;
   cursor: pointer;
 }
 
-.theme-icon { width: 1.1rem; height: 1.1rem; }
-.menu-toggle { display: none; border-radius: .55rem; }
+.menu-toggle { display: none; }
 .menu-icon { width: 1.2rem; height: 1.2rem; }
 
 @media (max-width: 820px) {
   .navbar { flex-wrap: wrap; padding: .6rem .85rem; }
   .navbar-brand { flex: 1; }
   .menu-toggle { display: flex; order: 2; }
-  .theme-toggle { order: 3; }
   .navbar-links {
     display: none;
     order: 4;
@@ -170,7 +158,7 @@ const navigateTo = (id) => {
     flex-direction: column;
     align-items: stretch;
     padding: .65rem 0 .15rem;
-    border-top: 1px solid rgba(255, 255, 255, .2);
+    border-top: 1px solid rgba(255, 255, 255, .35);
   }
   .navbar-links-open { display: flex; }
   .nav-link { width: 100%; padding: .7rem .8rem; text-align: left; }

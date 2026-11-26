@@ -96,7 +96,7 @@ const close = () => {
 }
 
 .modal-accent-danger {
-  background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+  background: var(--color-accent);
 }
 
 .modal-title {
@@ -123,21 +123,17 @@ const close = () => {
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 50%;
-  background-color: rgba(239, 68, 68, 0.1);
+  background-color: color-mix(in srgb, var(--color-accent) 10%, white);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 0.75rem;
 }
 
-[data-theme='dark'] .confirm-icon-wrapper.confirm-icon-danger {
-  background-color: rgba(239, 68, 68, 0.15);
-}
-
 .confirm-icon {
   width: 1.8rem;
   height: 1.8rem;
-  color: #ef4444;
+  color: var(--color-accent);
 }
 
 .warning-main-text {
@@ -173,15 +169,15 @@ const close = () => {
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: var(--color-accent);
   color: #ffffff;
   font-weight: 600;
   border: none;
 }
 
 .btn-danger:hover {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  background: var(--color-accent-hover);
+  box-shadow: 0 4px 12px rgba(227, 30, 36, .22);
 }
 
 .fade-enter-active,

@@ -2,11 +2,15 @@
   <main class="home-view">
     <section class="hero-banner">
       <div class="hero-content">
-        <span class="hero-eyebrow">PROYECTO APLICADO · PLANTA DELIZIA</span>
+        <span class="hero-eyebrow">OPTIMIZACIÓN DE OPERACIONES · PLANTA DELIZIA</span>
         <h1>AsignCost<span class="title-dot">.</span></h1>
         <p class="hero-subtitle">
-          Encuentra la asignación óptima de recursos para la planta Delizia con el Método Húngaro.
-          Modela costos, ejecuta el algoritmo y comprende cada paso de la solución.
+          Optimización Inteligente de Costos de Producción mediante el Algoritmo de Asignación
+          (Método Húngaro).
+        </p>
+        <p class="hero-description">
+          Modela escenarios de producción, compara costos y comprende cada paso de la solución
+          para la Planta Industrial Delizia.
         </p>
         <div class="hero-actions">
           <button class="hero-button primary" type="button" @click="$emit('navigate', 'ejemplo')">
@@ -15,8 +19,8 @@
           </button>
         </div>
         <div class="hero-meta">
-          <span><i></i> Método Húngaro</span>
-          <span>Optimización de asignaciones</span>
+          <span><i></i> Investigación de Operaciones</span>
+          <span>Modelado · Optimización · Aplicación real</span>
         </div>
       </div>
 
@@ -26,30 +30,30 @@
       <section class="overview-section">
         <div class="section-heading">
           <span class="eyebrow">UNA SOLUCIÓN PARA DELIZIA</span>
-          <h2>De los costos a la mejor asignación</h2>
-          <p>Representa el problema como una matriz y encuentra una combinación óptima entre recursos y tareas.</p>
+          <h2>Tres pilares para optimizar la producción</h2>
+          <p>Una herramienta académica que conecta el modelado, la optimización matemática y un caso industrial boliviano.</p>
         </div>
         <div class="feature-grid">
           <article class="feature-card">
-            <span class="feature-icon"><Factory :size="22" /></span>
+            <span class="feature-icon"><Grid3x3 :size="22" /></span>
             <span class="feature-number">01</span>
-            <h3>Contexto real</h3>
-            <p>Explora el problema de asignación planteado para las operaciones de la planta Delizia.</p>
-            <button type="button" @click="$emit('navigate', 'ejemplo')">Ver ejemplo aplicativo <ArrowUpRight :size="15" /></button>
+            <h3>Modelado visual</h3>
+            <p>Representa recursos y líneas de producción como un grafo bipartito, con conexiones y costos editables.</p>
+            <button type="button" @click="$emit('navigate', 'asignacion')">Explorar la pizarra <ArrowUpRight :size="15" /></button>
           </article>
           <article class="feature-card featured">
-            <span class="feature-icon"><Grid3x3 :size="22" /></span>
+            <span class="feature-icon"><BookOpen :size="22" /></span>
             <span class="feature-number">02</span>
-            <h3>Modela el problema</h3>
-            <p>Crea nodos para los recursos y tareas, conecta las opciones y agrega sus costos.</p>
-            <button type="button" @click="$emit('navigate', 'asignacion')">Abrir la pizarra <ArrowUpRight :size="15" /></button>
+            <h3>Resolución matemática</h3>
+            <p>Aplica el Método Húngaro para encontrar una asignación óptima con el costo total mínimo.</p>
+            <button type="button" @click="$emit('navigate', 'teoria')">Revisar el algoritmo <ArrowUpRight :size="15" /></button>
           </article>
           <article class="feature-card">
-            <span class="feature-icon"><BookOpen :size="22" /></span>
+            <span class="feature-icon"><Factory :size="22" /></span>
             <span class="feature-number">03</span>
-            <h3>Comprende el método</h3>
-            <p>Revisa las etapas del Método Húngaro y cómo se obtiene una solución óptima.</p>
-            <button type="button" @click="$emit('navigate', 'teoria')">Conocer el algoritmo <ArrowUpRight :size="15" /></button>
+            <h3>Aplicación industrial</h3>
+            <p>Estudia la recepción de cisternas y su asignación a las líneas de la Planta Delizia, en El Alto, La Paz.</p>
+            <button type="button" @click="$emit('navigate', 'ejemplo')">Ver el caso Delizia <ArrowUpRight :size="15" /></button>
           </article>
         </div>
       </section>
@@ -99,9 +103,16 @@ h1 {
 .hero-subtitle {
   max-width: 48rem;
   margin: 0 auto;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-size: clamp(1rem, 2.1vw, 1.25rem);
+  font-weight: 700;
   line-height: 1.75;
+}
+.hero-description {
+  max-width: 42rem;
+  margin: 1rem auto 0;
+  color: var(--text-secondary);
+  line-height: 1.7;
 }
 .hero-actions { display: flex; justify-content: center; margin-top: 2rem; }
 .hero-button {
@@ -119,10 +130,11 @@ h1 {
 .hero-button:hover { transform: translateY(-2px); }
 .hero-button.primary {
   border: 0;
-  background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
-  color: white;
+  background: var(--color-accent);
+  color: #FFFFFF;
   box-shadow: 0 12px 35px var(--shadow-color);
 }
+.hero-button.primary:hover { background: var(--color-accent-hover); }
 .hero-meta {
   display: flex;
   justify-content: center;
@@ -171,5 +183,8 @@ h1 {
   .feature-grid { grid-template-columns: 1fr; }
   .feature-card p { min-height: 0; }
   .hero-meta { flex-direction: column; align-items: center; gap: .6rem; }
+}
+@media (max-width: 520px) {
+  h1 { font-size: clamp(3rem, 14vw, 4.5rem); letter-spacing: -.07em; }
 }
 </style>
